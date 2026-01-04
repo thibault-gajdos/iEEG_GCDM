@@ -1,0 +1,16 @@
+                 Mixed Linear Model Regression Results
+========================================================================
+Model:                   MixedLM      Dependent Variable:      alpha    
+No. Observations:        306          Method:                  REML     
+No. Groups:              19           Scale:                   0.0975   
+Min. group size:         2            Log-Likelihood:          -189.3341
+Max. group size:         48           Converged:               Yes      
+Mean group size:         16.1                                           
+------------------------------------------------------------------------
+                              Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+------------------------------------------------------------------------
+Intercept                      1.845    0.116 15.931 0.000  1.618  2.072
+category[T.EffectorSelective] -0.081    0.052 -1.558 0.119 -0.184  0.021
+Group Var                      0.215                                    
+subj_contact Var               0.070                                    
+========================================================================

@@ -1,0 +1,19 @@
+[0] Config.pm:308> INFO - This is Biber 2.20
+[0] Config.pm:311> INFO - Logfile is 'gcdm_ieeg.blg'
+[21] biber-darwin:340> INFO - === Fri Jan  2, 2026, 19:20:37
+[26] Biber.pm:420> INFO - Reading 'gcdm_ieeg.bcf'
+[53] Biber.pm:994> INFO - Found 3 citekeys in bib section 0
+[60] Biber.pm:4463> INFO - Processing section 0
+[63] Biber.pm:4654> INFO - Looking for bibtex file '~/thib/projects/tools/bib_thib_zotero.bib' for section 0
+[184] bibtex.pm:1713> INFO - LaTeX decoding ...
+[754] bibtex.pm:1519> INFO - Found BibTeX data source '/Users/thibault/thib/projects/tools/bib_thib_zotero.bib'
+[816] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[816] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[816] Biber.pm:4283> INFO - Sorting list 'apa/apasortcite//global/global/global' of type 'entry' with template 'apa' and locale 'en-US'
+[816] Biber.pm:4289> INFO - No sort tailoring available for locale 'en-US'
+[821] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[821] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[821] Biber.pm:4283> INFO - Sorting list 'apa/global//global/global/global' of type 'entry' with template 'apa' and locale 'en-US'
+[821] Biber.pm:4289> INFO - No sort tailoring available for locale 'en-US'
+[823] bbl.pm:676> INFO - Writing 'gcdm_ieeg.bbl' with encoding 'UTF-8'
+[825] bbl.pm:779> INFO - Output to gcdm_ieeg.bbl

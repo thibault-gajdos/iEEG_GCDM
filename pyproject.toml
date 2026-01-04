@@ -1,0 +1,20 @@
+[project]
+name = "ieeg"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.10.8",
+    "mne>=1.11.0",
+    "numpy>=2.4.0",
+    "pandas>=2.3.3",
+    "pyarrow>=22.0.0",
+    "scipy>=1.16.3",
+    "statsmodels>=0.14.6",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.407",
+]

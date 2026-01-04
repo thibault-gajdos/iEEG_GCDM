@@ -1,0 +1,763 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{eurosym}
+\usepackage[onehalfspacing]{setspace}
+\usepackage{authblk}
+\usepackage{pgf}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+\usepackage{color}
+\usepackage{calrsfs}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{cellspace}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage[english]{babel}
+\usepackage[style = apa]{biblatex}
+\DeclareLanguageMapping{english}{english-apa}
+\newcommand\poscite[1]{\citeauthor{#1}'s (\citeyear{#1})}
+\usepackage[top=2cm,bottom=2.2cm,left=3cm,right=3cm]{geometry}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=blue,citecolor=blue,filecolor=blue,urlcolor=blue]{hyperref}
+\allowdisplaybreaks
+\mathtoolsset{showonlyrefs}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}\normalfont%
+  \topsep6\p@\@plus6\p@\relax
+  \trivlist\item[\hskip\labelsep\bfseries#1\@addpunct{.}]%
+  \ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\RT}{\mathrm{RT}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\bigO}{\mathcal{O}}
+
+
+\newtheorem{definition}{Definition}
+\newtheorem{axiom}{Axiom}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\addbibresource{~/thib/projects/tools/bib_thib_zotero.bib}
+
+\graphicspath{{../QV/plots/},{../PSD/plots}}
+
+\title{How the Brain Came to Act: A Just-So Story from iEEG} 
+
+
+% A Just-So Story of iEEG and Evidence Accumulation Models of Decision and Action
+
+% A Tale of Two Levels: iEEG and evidence accumulation  models of decision and action
+
+
+\author[1]{Thibault Gajdos Preuss}
+\author[1]{Xavier Alario}
+\author[2]{Mathieu Servant} 
+
+\affil[1]{Aix Marseille Univ, CNRS, CRPN, Marseille, France.}
+\affil[2]{Laboratoire de Recherches Intégratives en Neurosciences et Psychologie Cognitive, Institut National de la Santé et de la Recherche Médicale, Université Marie et Louis Pasteur}
+
+% ==================================================================
+\begin{document}
+
+\maketitle
+
+A growing body of work suggests that motor preparation during decision making can be described as a filtered transform of an evolving decision signal  \parencite{verdonckLeakyIntegratingThreshold2021,dendauwGatedCascadeDiffusion2024}. Two closely related but conceptually distinct formulations have emerged. 
+The \emph{Leaky Integrating Threshold (LIT)} model \parencite{verdonckLeakyIntegratingThreshold2021} posits that a motor-preparation variable linearly (and leaky-) integrates the decision signal and triggers a response upon reaching a bound---an account motivated by physiology but not derived from an explicit computational optimality principle. 
+By contrast, the \emph{Gated Cascade Diffusion Model (GCDM)} \parencite{dendauwGatedCascadeDiffusion2024} starts from the premise that the decision signal is transmission-noise corrupted en route to motor areas, and appeals to Kalman--Bucy theory to argue that motor preparation should implement a linear stochastic filter of that corrupted input.  
+
+Empirically, the two models are close: both can account for observed distributions of response times and choice accuracies, and both suggest that motor preparation is governed by a linear filtering mechanism. 
+As a result, available behavioral and physiological data do not provide a clear way to tell them apart. 
+Conceptually, however, the models seem rather distinct. 
+It is however difficult to say in what sense exactly there are different, and to what extend data allow to distinguish between them.
+
+The aim of this note is twofold: first, we will investigate if we can empirically distangle these models with lectrophysiological data; second, we will investigate whether the same electrophysiological data are in agreement with the idea of double integration at the motor level. 
+This note is organised as follows. A first section is devoted to the description of LIT and GCDM and the derivation of some of their key  properties, namely quadratic variation (QV) and  Power Spectral Density (PSD). 
+The second section and third section are devoted to the analysis of iEEG data recorded during a decision task with a motor response from \textcite{ghermanIntracranialElectroencephalographyReveals2024}. 
+We will make the  assumption that the recorded electrophysiological signal reflects at least to some extent the variables of the models, and leverage the results of the first section to determine with which model (Section \ref{sec:theory}), if any (Section \ref{sec:PSD}), is supported by the iEEG data.
+
+\section{Theoretical Models : LIT and GCDM}\label{sec:theory}
+
+
+\subsection{Models}
+
+LIT and GCDM share a common architecture. Both assume that there is a decision variable $X_t$, defined by:
+\begin{equation}\label{eq:x}
+\dd X_t = v \dd t + \sigma \dd W_t,
+\end{equation}
+where $W_t$ is standard Brownian motion. According to LIT, the motor preparation variable 
+$Y^{\mathrm{LIT}}_t$
+is obtained by applying a linear filter with gain $\lambda>0$ to $X$, that is:
+\begin{equation}\label{eq:lit}
+\dd Y^{\mathrm{LIT}}_t = \lambda (X_t- Y^{\mathrm{LIT}}_t)\,\dd t.
+\end{equation}
+GCDM, on the other hand, postulates that the decision variable $X_t$ is corrupted by a white noise, and that the motor preparation variable
+ $Y^{\mathrm{GCDM}}_t$
+is obtained by applying a linear filter to that corrupted variable. Formally, 
+\begin{equation}\label{eq:gcdm}
+\dd Y^{\mathrm{GCDM}}_t = \lambda (X_t- Y^{\mathrm{LIT}}_t)\,\dd t + \xi \dd B_t,
+\end{equation}
+where $B_t$ is a standard brownian motion independent from $W$. 
+
+\subsection{Quadratic Variation}
+
+An inspection of equations \eqref{eq:lit} and \eqref{eq:gcdm} reveals an obvious difference between  GCDM and LIT:  the motor preparation variable has diffusive component ($V$) in the GCDM, while it is not the case in LIT. 
+Technically speaking, 
+$Y^{\mathrm{LIT}}_t$ 
+is a finite variation process, while 
+$Y^{\mathrm{GCDM}}_t$ 
+is a (non degenerate) Itô process. 
+
+Recall that the quadratic variation (QV) of a stochastic process $Z$ is
+\begin{equation} 
+[Z]_t = \lim_{\lVert P \rVert \rightarrow 0} \sum_{i=1}^n (X_{t_i}-X_{t_{i-1}})^2,
+\end{equation} 
+where  $P$ range over all partitions of $[0,t]$ and  the norm of $P$ is its mesh. 
+Intuitively, the QV of a process can be seen as  a measure of it variability, or roughness. Because of the presence of a diffusive component, 
+$Y^{\mathrm{GCDM}}$ 
+is much more rough than  
+$Y^{\mathrm{LIT}}$.  
+This fundamental  difference is reflected in the quadratic variation (QV) of both process. Specifically,
+\begin{eqnarray}\label{eq:qv}
+& \left[Y^{\mathrm{LIT}} \right]_t    = 0 \\
+& \left[Y^{\mathrm{GCDM}} \right]_t    = \xi^2 t.
+\end{eqnarray}
+
+Therefore, QV appears to be an appropriate way to empirically disentangle  LIT and GCDM. This is the strategy we will use in Section \ref{sec:qv}.
+
+
+\subsection{Power Sepctral  Density}
+
+
+Let $Z=(Z_t)_{t\in\R}$ be a real-valued, zero-mean, second-order stationary process.
+Its autocovariance is
+\begin{equation}
+R_Z(\tau)=\E[Z_{t+\tau}Z_t].
+\end{equation}
+The power spectral density (PSD) of $Z$, denoted $S_Z(f)$ and expressed as a function of frequency $f$ (Hz), is defined by the Wiener--Khinchin relation
+\begin{equation}\label{eq:WK_Hz}
+R_Z(\tau) = \int_{\R} e^{2\pi i f \tau}\, S_Z(f)\,\dd f.
+\end{equation}
+
+Let $\eta(t)$ denote Gaussian white noise, defined by
+\begin{equation}
+\E[\eta(t)]=0,
+\qquad
+\E[\eta(t)\eta(s)]=\delta(t-s).
+\end{equation}
+Its power spectral density is flat:
+\begin{equation}
+S_\eta(f)=1.
+\end{equation}
+
+Although the drift-diffusion process $X_t$ is non-stationary, its derivative in the sense of distributions,
+\begin{equation}
+\dot X(t)=\sigma\,\eta(t),
+\end{equation}
+is stationary.
+By Wiener-Khinchin,
+\begin{equation}
+S_{\dot X}(f)=\sigma^2.
+\end{equation}
+Since $X$ is obtained by temporal integration of $\dot X$, its power spectral density satisfies
+\begin{equation}\label{eq:SX_Hz}
+S_X(f)=\frac{\sigma^2}{(2\pi f)^2}
+\;\propto\;
+\frac{1}{f^2},
+\qquad f\neq 0.
+\end{equation}
+
+\paragraph{LIT model.}
+In the LIT model, motor preparation is defined by
+\begin{equation}
+\dot Y^{\mathrm{LIT}}(t)
+=\lambda\bigl(X(t)-Y^{\mathrm{LIT}}(t)\bigr).
+\end{equation}
+This is a linear time-invariant filter with frequency response
+\begin{equation}
+H_{X\to Y^{\mathrm{LIT}}}(f)
+= \frac{\lambda}{\lambda + 2\pi i f}.
+\end{equation}
+Applying Wiener--Khinchin to the stationary output yields
+\begin{equation}\label{eq:SY_LIT_Hz}
+S_{Y^{\mathrm{LIT}}}(f)
+= |H_{X\to Y}(f)|^2 S_X(f)
+= \frac{\lambda^2}{\lambda^2 + (2\pi f)^2} \cdot \frac{\sigma^2}{(2\pi f)^2}.
+\end{equation}
+In particular, for $f\gg \lambda/(2\pi)$,
+\begin{equation}
+S_{Y^{\mathrm{LIT}}}(f)\sim \frac{\sigma^2\lambda^2}{f^4}.
+\end{equation}
+
+\paragraph{GCDM.}
+In the GCDM, motor preparation includes an additional transmission noise:
+\begin{equation}
+\dot Y^{\mathrm{GCDM}}(t)
+=\lambda\bigl(X(t)-Y^{\mathrm{GCDM}}(t)\bigr) +\xi\,\eta(t),
+\end{equation}
+with $\eta$ independent white noise.
+Independence implies additive spectra, hence
+\begin{equation}\label{eq:SY_GCDM_Hz}
+S_{Y^{\mathrm{GCDM}}}(f)
+= \frac{\lambda^2}{\lambda^2 + (2\pi f)^2} \cdot \frac{\sigma^2}{(2\pi f)^2}
++ \frac{\xi^2}{\lambda^2 + (2\pi f)^2}.
+\end{equation}
+For $f\gg \lambda/(2\pi)$,
+\begin{equation}
+S_{Y^{\mathrm{GCDM}}}(f) \sim
+\frac{\sigma^2\lambda^2}{f^4} + \frac{\xi^2}{f^2}.
+\end{equation}
+
+\paragraph{Summary.}
+The decision variable $X$ in a drift--diffusion model exhibits a $1/f^2$ power spectrum, reflecting a single temporal integration of white noise.
+In the LIT model, motor preparation corresponds to an additional leaky integration, yielding a $1/f^4$ high-frequency spectrum.
+In the GCDM, the motor preparation spectrum decomposes into the sum of a $1/f^4$ contribution inherited from filtered decision diffusion and a $1/f^2$ contribution arising from transmission noise.
+Consequently, when estimated over a finite frequency band, the effective spectral slope of the motor signal may interpolate between $2$ and $4$, depending on the relative strength of the two contributions and on the frequency range considered.
+
+
+\section{Multi-scale quadratic variation test for diffusion vs.\ finite variation}
+\label{sec:qv}
+
+We leverage the theoretical distinction between LIT and GCDM at the level of quadratic variation: under LIT, the motor preparation signal is of finite variation and has zero quadratic variation, whereas under GCDM it contains a diffusion component and its quadratic variation grows linearly in time.  
+We analyse iEEG data from \textcite{ghermanIntracranialElectroencephalographyReveals2024} and focus on motor contacts.  
+Throughout, we make the strong working assumption that the recorded activity on such contacts is a proxy for the latent motor preparation signal.
+
+
+\subsection{Methods}
+
+\subsubsection{Observed trial series and decision window}
+
+On each trial we observe a univariate time series sampled at approximately
+regular times 
+$t_i = i\Delta$, $i=0,\dots,n$, 
+where the sampling interval $\Delta$ is estimated from the data (median inter-sample difference).  
+Let $S_i = S_{t_i}$ denote the observed signal.
+
+For each trial we restrict the analysis to the decision window
+$t \in [0,\mathrm{RT}-\tau]$,
+where $\mathrm{RT}$ is the behavioural response time and $\tau$ is a safety margin excluding the final interval before motor execution 
+(we use $\tau=0.1,\mathrm{s}$).  
+Trials that do not provide enough samples to evaluate the largest scale are discarded.
+
+\subsubsection{Pre--averaging and base increments}
+
+To mitigate additive high-frequency measurement noise, we optionally apply pre-averaging prior to computing multi-scale variation.  For an integer pre-averaging parameter $m\ge 1$:
+
+\begin{itemize}
+\item If $m=1$, we use the raw observed series $Z^{(1)}_i= S_i$.
+\item If $m>1$, we define a pre-averaged level process
+    \begin{equation}
+Z^{(m)}_i = \bar S_i
+= \sum_{j=1}^{m-1} g\!\left(\frac{j}{m}\right) S_{i+j},
+\qquad g(u)=u(1-u),
+\end{equation}
+for all indices such that $i+m\le n$.
+\end{itemize}
+
+The function $g$ is smooth and satisfies $g(0)=g(1)=0$, as required in
+standard pre-averaging theory.  
+In all cases we work with the corresponding \emph{base-step increments}
+\begin{equation}
+d^{(m)}_i := Z^{(m)}_{i+1}-Z^{(m)}_i.
+\end{equation}
+
+\subsubsection{Multi-scale $k$-block increments and realized variation}
+
+Fix a finite set of integer scales
+$\mathcal K=\{k_1,\dots,k_M\}$ 
+(we use $k\in\{1,2,4,8,16,32,64\}$). 
+For each $k\in\mathcal K$, we define $k$-block increments by summing $k$ consecutive base increments:
+\begin{equation}
+\Delta^{(k,m)}_j
+=
+\sum_{\ell=0}^{k-1} d^{(m)}_{j+\ell}
+=
+Z^{(m)}_{j+k}-Z^{(m)}_j.
+\end{equation}
+
+These increments are computed on a grid of starting indices
+\begin{equation}
+\mathcal J_k = \{1,1+s_k,1+2s_k,\dots\},
+\qquad
+s_k = \lfloor \gamma k \rfloor,
+\quad
+\gamma=\tfrac12,
+\end{equation}
+so that successive blocks overlap by approximately $50\%$. 
+The associated multi--scale realized variation is
+\begin{equation}
+\mathrm{RV}^{(m)}(k)
+=
+\sum_{j\in\mathcal J_k} \bigl(\Delta^{(k,m)}_j\bigr)^2,
+\end{equation}
+and we denote by 
+$(n_{\mathrm{win}}(k)=|\mathcal J_k|$ 
+the number of $k$-blocks used at that scale.
+
+\subsubsection{Theoretical scaling}
+
+At small time scales, the dependence of 
+$\mathrm{RV}^{(m)}(k)$ 
+on $k$ distinguishes diffusion--dominated from finite--variation dynamics.
+
+\paragraph{Diffusion (GCDM--like).}
+If the latent process contains a Brownian component, then over a lag $k\Delta$ one has 
+$\Delta^{(k,m)}_j=\bigO_p(\sqrt{k\Delta})$, 
+hence
+$(\Delta^{(k,m)}_j)^2=\bigO_p(k\Delta)$.
+Since 
+$n_{\mathrm{win}}(k)$ is of order $1/(k\Delta)$ up to a constant
+depending on $\gamma$, the sum $\mathrm{RV}^{(m)}(k)$ is approximately
+scale-invariant:
+\begin{equation}
+\mathrm{RV}^{(m)}(k)\approx \text{constant in }k.
+\end{equation}
+
+\paragraph{Finite variation (LIT-like).}
+If the latent process is of finite variation with locally bounded velocity, then
+$\Delta^{(k,m)}_j=\bigO_p(k\Delta)$ and
+$(\Delta^{(k,m)}_j)^2=\bigO_p(k^2\Delta^2)$, which yields
+\begin{equation}
+\mathrm{RV}^{(m)}(k) \propto k,
+\end{equation}
+again up to constants depending on $\gamma$.
+
+\paragraph{Log--log slope.}
+Motivated by these scalings, we model
+\begin{equation}
+\log \mathrm{RV}^{(m)}(k) \approx a + b\log k,
+\end{equation}
+with the expectation that
+\begin{equation}
+b\approx 0 \quad \text{for diffusion-dominated dynamics},\qquad
+b\approx 1 \quad \text{for finite-variation dynamics}.
+\end{equation}
+
+\subsubsection{Trial-level slope estimation and contact-level aggregation}
+
+For each trial and each pre--averaging parameter $m\in\mathcal M$
+(we use $M = \{1,5,9,20\}$), 
+we compute 
+$\mathrm{RV}^{(m)}(k)$ 
+for all $k\in\mathcal K$ and fit the ordinary least squares regression
+\begin{equation}
+\log \mathrm{RV}^{(m)}_{\text{trial}}(k)
+= \alpha^{(m)}_{\text{trial}} + b^{(m)}_{\text{trial}}\log k + \varepsilon_k,
+\end{equation}
+provided that at least three scales yield valid
+$\mathrm{RV}^{(m)}_{\text{trial}}(k)>0$.
+This yields a trial--level slope $b^{(m)}_{\text{trial}}$.
+
+For each
+$(m,\text{subject},\text{contact},\text{resp\_relation})$,
+with $\text{resp\_relation}\in\{\text{ipsi},\text{contra}\}$,
+we aggregate trial slopes using the median,
+\begin{equation}
+\hat b^{(m)}
+=
+\mathrm{median}\bigl\{ b^{(m)}_{\text{trial}} \bigr\},
+\end{equation}
+which provides a robust contact--level estimate.
+
+\subsubsection{Calibration-based classification}
+
+Rather than using fixed thresholds, we calibrate $m$-dependent decision thresholds by Monte Carlo simulation using the same estimator pipeline.  For each $m$, we simulate a diffusion benchmark and three finite--variation benchmarks (deterministic drift, integrated Ornstein--Uhlenbeck velocity, and piecewise--constant random drift), compute trial slopes, and extract empirical quantiles.
+
+Let 
+$q^{(m)}_{\mathrm{diff},0.975}$ 
+denote the $97.5\%$ upper quantile of slopes under the diffusion benchmark, and define
+\begin{equation}
+q^{(m)}_{\mathrm{fv}}
+=
+\min\bigl\{
+q^{(m)}_{\mathrm{fv\_det},0.025},
+q^{(m)}_{\mathrm{fv\_intOU},0.025},
+q^{(m)}_{\mathrm{fv\_piecewise},0.025}
+\bigr\}.
+\end{equation}
+We classify each contact as diffusion-like if
+$\hat b^{(m)}\le q^{(m)}_{\mathrm{diff},0.975}$, 
+finite-variation-like if
+$\hat b^{(m)}\ge q^{(m)}_{\mathrm{fv}}$, and inconclusive otherwise.
+
+\subsubsection{Variance signature plots}
+
+In addition to slope-based classification, we visualise multi-scale behaviour using variance signature plots.  For each trial we define the normalised quadratic-variation rate
+\begin{equation}
+\mathrm{QVrate}^{(m)}(k) =
+\frac{\mathrm{RV}^{(m)}(k)}{n_{\mathrm{win}}(k)\,k\,\Delta},
+\end{equation}
+which corresponds to the mean squared $k$-block increment divided by the associated lag length. We summarise 
+$\mathrm{QVrate}^{(m)}(k)$ 
+across trials by their median and interquartile range within each
+$(m,\text{category},\text{resp\_relation},k)$ 
+group and plot these summaries as functions of $\log k$.
+
+\subsubsection{Statistical analysis}
+
+All statistical analyses were performed at the \emph{contact level}, using classifications obtained from the multi-scale quadratic variation (QV) procedure. 
+Trial-level estimates were used only to derive contact-level summaries and were not entered directly into hypothesis tests.
+
+For each contact category (in particular effector-selective motor contacts), we tested whether the observed proportion of diffusion-like classifications was compatible with finite-variation dynamics. This constitutes a one-sample test against a finite-variation null.
+
+
+The finite--variation null distribution was defined by Monte Carlo simulations of benchmark finite-variation processes (deterministic drift, integrated Ornstein-Uhlenbeck velocity, and piecewise-constant random drift). 
+Simulations used the same sampling interval as the data
+($\Delta = 1/512\,\mathrm{s}$) and a time horizon  corresponding to the median empirical decision-window length ($T=0.934\,\mathrm{s}$.
+For each pre-averaging parameter $m$, the same QV estimator and diffusion threshold used in the empirical analysis were applied to the simulated data. 
+This yielded an empirical false-positive rate
+\begin{equation}
+p_0^{(m)} = \P(\text{classified as diffusion--like} \mid \text{finite variation}, m),
+\end{equation}
+taken conservatively as the maximum across finite--variation benchmark models.
+
+
+For each combination of pre-averaging parameter $m$, response relation (ipsilateral vs.\ contralateral), and contact category, let $N$ denote the number of contacts and $K$ the number classified as diffusion-like. We tested
+\begin{equation}
+H_0:\ K \sim \mathrm{Binomial}(N, p_0^{(m)})
+\qquad \text{vs.} \qquad
+H_1:\ K/N > p_0^{(m)},
+\end{equation}
+using one-sided exact binomial tests. 
+This directly assesses whether the prevalence of diffusion--like classifications exceeds what would be expected under finite--variation dynamics.
+
+Tests were performed separately for each category, response relation, and value of $m$. $p$-values were adjusted using the Benjamini-Hochberg procedure. 
+When no false positives were observed in finite-variation Monte Carlo simulations, false-positive rates and associated $p$-values are reported as being below Monte-Carlo resolution rather than equal to zero.
+
+
+Statistical inference focuses on $(m\in\{1,5,9\}$, for which the classifier retains dynamic range. Larger pre--averaging windows led to near-saturation of diffusion--like classifications and were therefore treated as descriptive only.
+
+\subsection{data}
+
+We use intracranial EEG (iEEG) recordings from the dataset reported by \textcite{ghermanIntracranialElectroencephalographyReveals2024}. 
+The data considered here correspond exclusively to the motor task, and electrode classification is inherited unchanged from the original study. 
+In brief, contacts were categorized based on the relationship between their task-related  activity and key task variables, including sensory evidence strength, spatial location of the evidence, and response effector. 
+Contacts labeled as \emph{motor} exhibited effector-selective activity aligned to response execution, consistent with motor planning or execution processes. 
+Contacts labeled as \emph{abstract} showed evidence-dependent buildup that was independent of both response effector and evidence location, consistent with motor-independent representations of cumulative evidence. 
+Remaining  contacts that did not meet the criteria for either category were labeled as \emph{unclassified}.  
+
+Compared to the preprocessing pipeline described in \textcite{ghermanIntracranialElectroencephalographyReveals2024}, we employ a minimally processed version of the signals. 
+Specifically, the raw recordings are downsampled to 512~Hz, notch-filtered at 60, 120, and 180~Hz to remove line-noise harmonics, and demeaned independently at each contact. 
+Signals are then re-referenced to the average of the contacts that passed standard quality-control criteria. 
+No further spatial filtering or re-referencing is applied. This choice is intended to preserve the native statistical structure of the voltage fluctuations while remaining consistent with standard noise-mitigation procedures in intracranial recordings.
+
+\subsection{Results}\label{sec:results_qv}
+
+\subsubsection{Multi--scale quadratic variation signatures}
+
+Figure~\ref{fig:qv_slopes} shows the distribution of trial-level log-log quadratic-variation (QV) slopes across contact categories, response relations, and pre--averaging parameters $m\in\{1,5,9\}$.
+Across all categories and both ipsilateral and contralateral response relations, the slope distributions are tightly concentrated near zero, the theoretical value expected for diffusion--dominated dynamics.
+This pattern is already evident at $m=1$, the most stringent setting, and persists at larger values of $m$.
+Finite-variation behaviour, which would yield slopes near one, is not supported by the data.
+
+\begin{figure}[h!]
+    \label{fig:qv_slopes}
+    \centering
+    \includegraphics[width=\textwidth]{plot_slopes.pdf}
+    \caption{Trial-level log-log quadratic variation slope distributions.
+Violin plots show the distribution of estimated slopes across trials,
+stratified by contact category, response relation (ipsilateral vs.
+contralateral), and pre-averaging parameter $m$.
+Dashed lines indicate the theoretical values for diffusion ($b=0$)
+and finite variation ($b=1$).}
+\end{figure}
+
+
+Complementary evidence is provided by the normalized variance signatures shown in Fig.~\ref{fig:qv_signature}.
+For all categories, the normalized QV rate is approximately flat as a function of scale $k$ on log-log axes, consistent with scale invariance and therefore with the presence of a Brownian component.
+As expected, increasing the pre-averaging parameter $m$ reduces small-scale noise and leads to progressively smoother signatures, without altering the qualitative scaling behaviour.
+
+\begin{figure}[h!]
+    \label{fig:qv_signature}
+    \centering
+    \includegraphics[width=\textwidth]{plot_var_sig.pdf}
+    \caption{Normalized variance signatures across scales.
+Median normalized quadratic variation rates are shown as a function of scale $k$ on log-log axes, with shaded regions indicating interquartile ranges.
+Approximate scale invariance across categories and response relations indicates diffusion-dominated dynamics.}
+\end{figure}
+
+\subsubsection{Calibration against finite--variation benchmarks}
+
+Monte Carlo simulations of finite-variation benchmark processes (deterministic drift, integrated Ornstein--Uhlenbeck velocity, and piecewise random drift), analysed using the same estimator and thresholds as the empirical data, yielded extremely small false-positive rates for diffusion-like classification.
+Specifically, the finite-variation false-positive rates were
+$p_0^{(1)} < 5\times 10^{-4}$,
+$p_0^{(5)} = 10^{-3}$,
+and $p_0^{(9)} = 2.2\times 10^{-3}$.
+These values define a stringent null model for subsequent statistical testing.
+
+\subsubsection{Category--wise statistical evidence against finite variation}
+
+We next tested, for each contact category and response relation, whether the observed prevalence of diffusion-like classifications was compatible with finite-variation dynamics.
+Table~\ref{tab:binom_tests} reports, for each category, the number of contacts
+$N$, the number classified as diffusion-like $K$, the observed proportion
+$K/N$, the calibrated finite-variation false-positive rate 
+$p_0^{(m)}$,
+and the corresponding one-sided binomial test results.
+
+\begin{table}[t]
+\label{tab:binom_tests}
+\centering
+\caption{Category-wise statistical tests against finite-variation dynamics.
+For each pre-averaging parameter $m$, response relation, and contact category, $N$ denotes the number of contacts, $K$ the number classified as
+diffusion-like, $K/N$ the observed proportion, $p_0^{(m)}$ the calibrated
+finite-variation false-positive rate, and $p_{\mathrm{adj}}$ the
+Benjamini-Hochberg adjusted one-sided binomial $p$-value.}
+\begin{tabular}{ccccccc}
+\hline
+$m$ & Relation & Category & $N$ & $K/N$ & $p_0^{(m)}$ & \(p_{\mathrm{adj}}\) \\
+\hline
+1 & contra & Abstract            & 163  & 0.859 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+1 & contra & Effector--Selective & 218  & 0.839 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+1 & contra & Unclassified        & 4151 & 0.728 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+1 & ipsi   & Abstract            & 163  & 0.859 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+1 & ipsi   & Effector--Selective & 218  & 0.835 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+1 & ipsi   & Unclassified        & 4151 & 0.728 & $<5\times10^{-4}$ & $<10^{-3}$ \\
+\hline
+5 & contra & Abstract            & 163  & 0.933 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+5 & contra & Effector--Selective & 218  & 0.991 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+5 & contra & Unclassified        & 4151 & 0.900 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+5 & ipsi   & Abstract            & 163  & 0.951 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+5 & ipsi   & Effector--Selective & 218  & 0.991 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+5 & ipsi   & Unclassified        & 4151 & 0.899 & $1.0\times10^{-3}$ & $<10^{-3}$ \\
+\hline
+9 & contra & Abstract            & 163  & 0.969 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+9 & contra & Effector--Selective & 218  & 0.995 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+9 & contra & Unclassified        & 4151 & 0.957 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+9 & ipsi   & Abstract            & 163  & 0.975 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+9 & ipsi   & Effector--Selective & 218  & 0.995 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+9 & ipsi   & Unclassified        & 4151 & 0.959 & $2.2\times10^{-3}$ & $<10^{-3}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+
+Across all categories, response relations, and values of
+$m\in\{1,5,9\}$,
+the observed diffusion-like rates (ranging from approximately $0.73$ to $0.99$ vastly exceeded the finite-variation null expectations
+($p_0^{(m)} \le 2.2\times 10^{-3}$).
+As a consequence, finite-variation dynamics were decisively rejected in all cases (all Benjamini-Hochberg adjusted ($p < 10^{-3}$).
+When no false positives were observed in finite-variation Monte Carlo benchmarks, false-positive rates and associated $p$-values are reported as being below Monte--Carlo resolution rather than equal to zero.
+
+
+Effector-selective motor contacts showed particularly robust diffusion-like behaviour, with diffusion-like classification rates exceeding $83\%$ already at $m=1$, and approaching unity at larger $m$.
+Abstract and unclassified contacts exhibited similar qualitative behaviour, which we report for completeness.
+At larger pre-averaging parameters, diffusion-like classification rates
+approached saturation across all categories, as expected from the increasing diffusion threshold and reduced discriminative power at large $m$.
+
+\paragraph{Summary}
+
+Taken together, both descriptive scaling analyses and formal statistical tests provide strong evidence that iEEG activity in motor-related contacts is incompatible with finite-variation dynamics and requires a genuine diffusion component.
+This conclusion holds across response relations, contact categories, and pre-averaging scales, and is supported by stringent calibration against finite-variation benchmark models.
+
+
+\section{Power Spectral Density Analysis}\label{sec:PSD}
+
+We leverage the theoretical distinction between the LIT and GCDM models at the level of power spectral density.
+Under the drift--diffusion dynamics, the decision variable exhibits a $1/f^{2}$ spectrum.
+In the LIT model, motor preparation is obtained by leaky integration of this signal and therefore exhibits a steeper high-frequency decay, asymptotically scaling as $1/f^{4}$.
+In contrast, in the GCDM an additional transmission noise introduces a diffusive component in motor preparation, yielding a spectral contribution proportional to $1/f^{2}$.
+As a consequence, over finite frequency bands the effective spectral slope of the motor preparation signal is predicted to interpolate between $2$ and $4$, depending on the relative contribution of filtered decision diffusion and transmission noise.
+
+We analyse intracranial EEG data from \textcite{ghermanIntracranialElectroencephalographyReveals2024} and focus on contacts identified as abstract or  motor-related.
+Throughout, we make the strong working assumption that the activity recorded on abtract and motor-related  contacts provides a direct proxy for latent the decision variable and the latent motor preparation signal, respectively.
+
+
+\subsection{Methods}
+
+\subsubsection{Signal definition and trial-wise decision window}
+
+We analyse intracranial EEG (iEEG) signals recorded at each contact on a trial-by-trial basis.
+Let $Z(t)$ denote the raw voltage signal at a given contact, sampled at frequency $f_s=512\,\mathrm{Hz}$.
+All analyses are performed on the raw signal (no envelope extraction).
+
+For each trial, we define a decision-related analysis window
+\begin{equation}
+t \in [0,T], \qquad T = \mathrm{RT} - \tau,
+\end{equation}
+where $\mathrm{RT}$ is the behavioural response time on that trial and $\tau>0$ is a fixed pre-response margin excluding peri-movement activity (here $\tau=0.1\,\mathrm{s}$).
+Only trials satisfying
+\begin{equation}\label{eq:minwin}
+T \ge T_{\min}
+\end{equation}
+are retained, with $T_{\min}=0.6\,\mathrm{s}$.
+With this choice, the exclusion rate due to insufficient window length is negligible ($0.07593799\%$ of trials).
+Within each retained window, the signal is demeaned to remove the DC component, which otherwise dominates the low-frequency spectrum.
+
+\subsubsection{Power spectral density estimation (Welch)}
+
+For each retained trial window, the power spectral density (PSD) is estimated using Welch’s method.
+The signal is segmented into overlapping windows of fixed duration $L$ (here $L=0.5\,\mathrm{s}$), with $50\%$ overlap.
+Each segment is tapered with a Hann window, and periodograms are averaged across segments.
+
+Let $N_{\mathrm{seg}} = \lfloor L f_s \rfloor$ denote the number of samples per Welch segment.
+The discrete Fourier transform is computed using an FFT length $n_{\mathrm{fft}} \ge N_{\mathrm{seg}}$ (here $n_{\mathrm{fft}}=512$), yielding a frequency grid
+\begin{equation}
+f_k = \frac{k f_s}{n_{\mathrm{fft}}}, \qquad 0 \le k \le \frac{n_{\mathrm{fft}}}{2},
+\end{equation}
+with spacing $\Delta f = f_s/n_{\mathrm{fft}} = 1\,\mathrm{Hz}$.
+PSD estimates are considered only for $f_k>0$ and within prescribed analysis bands (defined below).
+The Nyquist limit implies $f_{\max}<f_s/2=256\,\mathrm{Hz}$.
+
+\subsubsection{Contact-level PSD aggregation}
+
+To obtain a stable spectral estimate at the contact level, trial-wise PSDs are aggregated by taking the pointwise median across usable trials:
+\begin{equation}
+\widehat S(f_k) = \mathrm{median}_{r}\,\widehat S^{(r)}(f_k),
+\end{equation}
+where $\widehat S^{(r)}(f_k)$ denotes the Welch PSD estimate on trial $r$.
+Median aggregation is robust to outlier trials and reduces sensitivity to transient artefacts.
+
+\subsubsection{Log-log spectral slope estimation}
+
+Within each frequency band $[f_{\min},f_{\max}]$, we summarise the PSD by an effective power-law exponent by fitting the log--log linear model
+\begin{equation}\label{eq:loglog_fit}
+\log_{10} \widehat S(f) = \beta - \alpha \log_{10} f,
+\end{equation}
+which corresponds to $\widehat S(f)\propto f^{-\alpha}$ over the selected frequency range.
+The fit is performed using a robust linear model with Huber loss, applied to the pairs
+\begin{equation}
+\bigl(\log_{10} f_k,\;\log_{10} \widehat S(f_k)\bigr),
+\qquad f_k \in [f_{\min},f_{\max}],
+\end{equation}
+and only if a minimum number of frequency points is available.
+The estimated spectral slope is defined as
+\begin{equation}
+\widehat\alpha = -\widehat m,
+\end{equation}
+where $\widehat m$ is the fitted regression slope.
+As a goodness-of-fit diagnostic, we compute a pseudo-$R^2$ defined as the squared Pearson correlation between observed and fitted log-PSD values.
+
+\subsubsection{Frequency bands and justification of parameter choices}\label{sec:bands}
+
+Although the theoretical models yield asymptotic spectral scalings (e.g.\ $1/\omega^2$ or $1/\omega^4$ at high frequency), empirical PSD estimates are necessarily restricted to finite bands because of (i) limited trial duration, (ii) nonstationarity within single-trial decision windows, and (iii) narrowband spectral contaminants.
+In particular, reliable estimation at very low frequencies requires long windows; with trial-wise windows of duration $T=\mathrm{RT}-\tau$ and Welch segments of length $L=0.5\,\mathrm{s}$, frequencies below a few hertz are poorly constrained and are especially sensitive to slow drifts and ramps.
+For this reason, all slope fits are restricted to frequencies $\ge 4\,\mathrm{Hz}$.
+
+The choice $T_{\min}=0.6\,\mathrm{s}$ and $L=0.5\,\mathrm{s}$ is driven by a bias--variance trade-off.
+Setting $T_{\min}$ only slightly above $L$ ensures that nearly all trials contribute to the analysis (here the exclusion rate due to \eqref{eq:minwin} is $7.6\%$) while retaining sufficient data per trial to compute at least one Welch segment, and typically more than one segment given $50\%$ overlap.
+At the same time, using $L=0.5\,\mathrm{s}$ limits the impact of within-trial nonstationarity by avoiding very long segments while preserving adequate frequency resolution ($\Delta f=1\,\mathrm{Hz}$ with $n_{\mathrm{fft}}=512$).
+
+To probe band dependence and connect to the theoretical predictions, we repeat the full pipeline over three predefined frequency ranges:
+\begin{align}
+\text{Low:}\quad & 4\text{--}30\,\mathrm{Hz}, \nonumber\\
+\text{High:}\quad & 30\text{--}200\,\mathrm{Hz}, \nonumber\\
+\text{Broad:}\quad & 4\text{--}200\,\mathrm{Hz}. \label{eq:bands}
+\end{align}
+The low band emphasises slower components while avoiding the most fragile frequencies below $4\,\mathrm{Hz}$.
+The high band targets the regime where model-based differences in effective spectral slope are expected to be most informative while remaining well below Nyquist ($256\,\mathrm{Hz}$).
+The broad band provides an overall summary of the aperiodic spectral decay.
+
+All spectral slopes are interpreted as \emph{effective} exponents over finite bands, rather than literal asymptotic scalings.
+
+\subsubsection{Quality control and inclusion criteria}
+
+Contact-level slopes are retained for subsequent analyses only if they satisfy all of the following criteria:
+\begin{itemize}
+\item a minimum number of usable trials ($n_{\mathrm{trials}} \ge n_{\min}$, with $n_{\min}=10$),
+\item a minimum log--log fit quality (pseudo-$R^2 \ge r^2_{\min}$, with $r^2_{\min}=0.5$).
+\end{itemize}
+These criteria exclude contacts for which the PSD is insufficiently estimated or poorly described by \eqref{eq:loglog_fit} over the selected band.
+
+\subsubsection{Statistical analysis across contact categories}
+
+Contacts are classified into predefined functional categories.
+To compare spectral slopes across categories while accounting for the hierarchical structure of the data, we use a linear mixed-effects model of the form
+\begin{equation}
+\widehat\alpha_{s,c}
+= \mu + \gamma_{\mathrm{cat}(s,c)} + b_s + u_{s,c} + \varepsilon_{s,c},
+\end{equation}
+where $b_s$ is a subject-level random intercept and $u_{s,c}$ is a contact-level random intercept nested within subject.
+Fixed effects $\gamma_{\mathrm{cat}}$ encode differences between categories relative to a chosen reference.
+Models are fitted using restricted maximum likelihood, and contrasts are reported with corresponding confidence intervals.
+The entire spectral estimation and modelling procedure is repeated identically for each band in \eqref{eq:bands}.
+
+\subsection{Results}
+
+
+\subsubsection{Category-level spectra suggest stronger smoothing in motor contacts}
+
+Figure~\ref{fig:psd_norm_all} shows category-level normalised PSD curves for abstract and effector-selective (motor) contacts, aggregated across QC-passed contacts.
+Across the broad and high-frequency bands, effector-selective contacts exhibit a visibly \emph{steeper} aperiodic decay than abstract contacts, consistent with stronger temporal smoothing (or effective integration) in motor-related activity.
+In contrast, in the low-frequency band (4--30~Hz) the curves largely overlap and the fitted slopes are similar, consistent with the fact that low-frequency estimation is more sensitive to window-length constraints and nonstationarity.
+
+The high- and broad-band plots also show narrow dips near 60~Hz and harmonics, consistent with the notch filters applied during preprocessing; these do not alter the overall aperiodic trend over the fitted ranges.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.7\textwidth}
+\centering
+\includegraphics[width=\linewidth]{psd_norm_4_30.png}
+\end{minipage}\hfill
+\begin{minipage}{0.7\textwidth}
+\centering
+\includegraphics[width=\linewidth]{psd_norm_30_200.png}
+\end{minipage}\hfill
+\begin{minipage}{0.7\textwidth}
+\centering
+\includegraphics[width=\linewidth]{psd_norm_4_200.png}
+\end{minipage}
+
+\caption{Normalised PSD curves (condition = all).
+Solid lines show the category-level median of contact-normalised PSDs; shaded regions indicate interquartile ranges across contacts.
+Dashed lines are robust log--log fits on the category-level median curve over the corresponding band.
+Vertical dotted lines indicate the normalisation frequency $f_0$ used in each plot.}
+\label{fig:psd_norm_all}
+\end{figure}
+
+\subsubsection{Contact-level slopes: motor contacts are reliably steeper at 30--200~Hz and 4--200~Hz}
+
+We quantify the aperiodic decay by the contact-level slope $\widehat\alpha$ obtained from the robust log--log fit \eqref{eq:loglog_fit}, and compare categories using the mixed-effects model described in the Methods.
+Table~\ref{tab:alpha_slopes_all} summarises contact-level slope distributions and the estimated fixed effect of category (EffectorSelective relative to Abstract).
+
+In the high-frequency band (30--200~Hz), motor contacts have a significantly steeper slope than abstract contacts:
+the mixed model estimates an increase of
+$\Delta\widehat\alpha = 0.130$ (SE $=0.034$, $p=1.6\times 10^{-4}$).
+The same pattern holds, with larger magnitude, for the broad band (4--200~Hz):
+$\Delta\widehat\alpha = 0.170$ (SE $=0.029$, $p=2.6\times 10^{-9}$).
+Both effects indicate that the motor-contact spectrum decays more rapidly with frequency than the abstract-contact spectrum, consistent with an additional smoothing/integration stage at the motor level.
+
+In the low-frequency band (4--30~Hz), the category effect is small and not statistically reliable
+($\Delta\widehat\alpha=-0.082$, SE $=0.052$, $p=0.12$),
+suggesting that this range is not the primary regime where category-level differences in effective smoothing are expressed (or that estimation noise and band curvature dominate in this range).
+
+\begin{table}[t]
+\centering
+\caption{Contact-level spectral slopes by band (condition = all).
+Means/medians are computed over QC-passed contacts (19 subjects).
+$\Delta\widehat\alpha$ is the mixed-effects fixed effect for EffectorSelective relative to Abstract.}
+\label{tab:alpha_slopes_all}
+\begin{tabular}{lccccccc}
+\hline
+Band (Hz) & $N_A$ & $N_M$ & mean$_A$ & mean$_M$ & median$_A$ & median$_M$ & $\Delta\widehat\alpha$ (SE), $p$ \\
+\hline
+4--30   & 144 & 162 & 1.841 & 1.791 & 1.792 & 1.726 & $-0.082$ (0.052), $p=0.12$ \\
+30--200 & 163 & 218 & 3.026 & 3.118 & 3.079 & 3.075 & $+0.130$ (0.034), $p=1.6\times 10^{-4}$ \\
+4--200  & 163 & 218 & 2.867 & 3.068 & 2.829 & 3.001 & $+0.170$ (0.029), $p=2.6\times 10^{-9}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Summary.}
+Across frequency bands that emphasise aperiodic decay (30--200~Hz and 4--200~Hz), motor (effector-selective) contacts exhibit a systematically steeper spectral slope than abstract contacts.
+Interpreted through the lens of the LIT/GCDM architecture, this supports the qualitative prediction that motor preparation is \emph{more strongly smoothed} (i.e.\ effectively more integrated) than abstract evidence-like representations, consistent with an additional filtering stage at the motor level.
+
+
+
+\printbibliography
+
+\end{document}
